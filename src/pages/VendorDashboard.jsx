@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { motion } from 'framer-motion'
 import {
@@ -25,6 +25,8 @@ import VendorStats from '@/components/vendor/VendorStats'
 import VendorCharts from '@/components/vendor/VendorCharts'
 import VendorOrdersTable from '@/components/vendor/VendorOrdersTable'
 import VendorTopItems from '@/components/vendor/VendorTopItems'
+import ProfileDropdown from '@/components/vendor/ProfileDropdown'
+import NotificationPanel from '@/components/vendor/NotificationPanel'
 import { cn } from '@/lib/utils'
 
 const pageVariants = {
@@ -42,6 +44,24 @@ export default function VendorDashboard() {
   const verified = user?.vendorVerificationStatus === 'verified'
   const [activeSection, setActiveSection] = useState('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [notificationOpen, setNotificationOpen] = useState(false)
+  const profileRef = useRef(null)
+  const notificationRef = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setProfileOpen(false)
+      }
+      if (notificationRef.current && !notificationRef.current.contains(event.target)) {
+        setNotificationOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   return (
     <motion.div className="min-h-screen bg-paper flex flex-col md:flex-row" variants={pageVariants} initial="initial" animate="animate">
@@ -112,36 +132,48 @@ export default function VendorDashboard() {
               </motion.div>
 
               {/* Notification Bell */}
-              <motion.button
-                className="p-2.5 hover:bg-onLight/5 rounded-full transition-colors relative group"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Bell size={20} className="text-onLight/70" />
-                <motion.span
-                  className="absolute top-1 right-1 w-2 h-2 bg-coral rounded-full"
-                  animate={{ scale: [1, 1.3, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                />
-              </motion.button>
+              <motion.div ref={notificationRef} className="relative">
+                <motion.button
+                  onClick={() => setNotificationOpen(!notificationOpen)}
+                  className="p-2.5 hover:bg-onLight/5 rounded-full transition-colors relative group"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Bell size={20} className="text-onLight/70" />
+                  <motion.span
+                    className="absolute top-1 right-1 w-2 h-2 bg-coral rounded-full"
+                    animate={{ scale: [1, 1.3, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
+                </motion.button>
+                {notificationOpen && <NotificationPanel onClose={() => setNotificationOpen(false)} />}
+              </motion.div>
 
               {/* Profile Menu */}
               <motion.div
-                className="flex items-center gap-2.5 pl-4 border-l border-onLight/10"
+                ref={profileRef}
+                className="flex items-center gap-2.5 pl-4 border-l border-onLight/10 relative"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0, transition: { delay: 0.4 } }}
               >
-                <motion.div
-                  className="w-10 h-10 bg-gradient-to-br from-leaf to-emerald rounded-full flex items-center justify-center text-white font-semibold shadow-lg"
-                  whileHover={{ scale: 1.1 }}
+                <motion.button
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                  whileHover={{ scale: 1.05 }}
                 >
-                  {user?.name?.charAt(0) || 'V'}
-                </motion.div>
-                <div className="hidden sm:block">
-                  <p className="text-sm font-medium text-onLight">{user?.name || 'Vendor'}</p>
-                  <p className="text-xs text-onLight/50">Seller</p>
-                </div>
-                <ChevronDown size={16} className="text-onLight/50 hidden sm:block" />
+                  <motion.div
+                    className="w-10 h-10 bg-gradient-to-br from-leaf to-emerald rounded-full flex items-center justify-center text-white font-semibold shadow-lg"
+                    whileHover={{ scale: 1.1 }}
+                  >
+                    {user?.name?.charAt(0) || 'V'}
+                  </motion.div>
+                  <div className="hidden sm:block">
+                    <p className="text-sm font-medium text-onLight">{user?.name || 'Vendor'}</p>
+                    <p className="text-xs text-onLight/50">Seller</p>
+                  </div>
+                  <ChevronDown size={16} className={cn('text-onLight/50 hidden sm:block transition-transform', profileOpen && 'rotate-180')} />
+                </motion.button>
+                {profileOpen && <ProfileDropdown user={user} onClose={() => setProfileOpen(false)} />}
               </motion.div>
             </div>
           </div>
