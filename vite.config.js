@@ -12,5 +12,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    allowedHosts: [
+      "sb-1fejzcxrsgh7.vercel.run",
+    ],
   },
 })
