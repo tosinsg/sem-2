@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux'
 import { motion } from 'framer-motion'
 import Navbar from '@/components/Navbar'
 import Button from '@/components/ui/Button'
+import Product3DWall from '@/components/auth/Product3DWall'
 import { setRegistrationIntent } from '@/store/slices/authSlice'
 
 export default function AuthEntry() {
@@ -18,27 +19,54 @@ export default function AuthEntry() {
   }, [params, dispatch])
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-slate-950 relative overflow-hidden">
+      <Product3DWall />
       <Navbar />
-      <div className="container-page py-24 flex justify-center">
+      <div className="relative z-30 container-page py-24 flex justify-center min-h-[calc(100vh-80px)] items-center">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-md text-center"
+          initial={{ opacity: 0, y: 24, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          className="w-full max-w-md text-center backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl p-8 shadow-2xl"
         >
-          <h1 className="font-display text-4xl font-semibold mb-3">Welcome to Aro</h1>
-          <p className="text-onLight/60 mb-10">
+          <motion.h1
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="font-display text-4xl font-bold mb-3 text-white"
+          >
+            Welcome to Aro
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="text-white/80 mb-10 text-base leading-relaxed"
+          >
             One account, whichever way you want to use it — as a shopper or as a vendor.
-          </p>
-          <div className="flex flex-col gap-3">
-            <Button size="lg" onClick={() => navigate('/register')} className="w-full">
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="flex flex-col gap-3"
+          >
+            <Button
+              size="lg"
+              onClick={() => navigate('/register')}
+              className="w-full bg-gradient-to-r from-leaf to-emerald hover:shadow-lg hover:shadow-leaf/50 transition-all"
+            >
               Create an account
             </Button>
-            <Button size="lg" variant="outline" onClick={() => navigate('/login')} className="w-full">
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => navigate('/login')}
+              className="w-full border-white/30 text-white hover:bg-white/10"
+            >
               Log in
             </Button>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </div>
