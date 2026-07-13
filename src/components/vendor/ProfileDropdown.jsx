@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Settings, LogOut, Crown, Sparkles, Check } from 'lucide-react'
 import ProfileEditModal from './ProfileEditModal'
+import SettingsModal from './SettingsModal'
+import { logout } from '@/store/slices/authSlice'
 
 const dropdownVariants = {
   hidden: { opacity: 0, y: -10, scale: 0.95 },
@@ -24,9 +28,18 @@ const itemVariants = {
 }
 
 export default function ProfileDropdown({ user, onClose }) {
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
   const [showEditModal, setShowEditModal] = useState(false)
   const [showPremiumModal, setShowPremiumModal] = useState(false)
+  const [showSettingsModal, setShowSettingsModal] = useState(false)
   const isPremium = user?.subscription?.plan === 'premium'
+
+  const handleLogout = () => {
+    dispatch(logout())
+    onClose()
+    navigate('/')
+  }
 
   return (
     <>
@@ -78,7 +91,6 @@ export default function ProfileDropdown({ user, onClose }) {
             animate="visible"
             onClick={() => {
               setShowEditModal(true)
-              onClose()
             }}
             className="w-full px-4 py-3 flex items-center gap-3 hover:bg-onLight/5 transition-colors group"
           >
@@ -91,6 +103,29 @@ export default function ProfileDropdown({ user, onClose }) {
             <div className="text-left flex-1">
               <p className="text-sm font-medium text-onLight">Edit Profile</p>
               <p className="text-xs text-onLight/50">Update your info</p>
+            </div>
+          </motion.button>
+
+          {/* Settings */}
+          <motion.button
+            custom={0.5}
+            variants={itemVariants}
+            initial="hidden"
+            animate="visible"
+            onClick={() => {
+              setShowSettingsModal(true)
+            }}
+            className="w-full px-4 py-3 flex items-center gap-3 hover:bg-onLight/5 transition-colors group"
+          >
+            <motion.div
+              className="w-8 h-8 rounded-lg bg-onLight/10 flex items-center justify-center group-hover:bg-onLight/20 transition-colors"
+              whileHover={{ scale: 1.1, rotate: 5 }}
+            >
+              <Settings size={16} className="text-onLight/70" />
+            </motion.div>
+            <div className="text-left flex-1">
+              <p className="text-sm font-medium text-onLight">Settings</p>
+              <p className="text-xs text-onLight/50">Account preferences</p>
             </div>
           </motion.button>
 
@@ -138,6 +173,7 @@ export default function ProfileDropdown({ user, onClose }) {
             variants={itemVariants}
             initial="hidden"
             animate="visible"
+            onClick={handleLogout}
             className="w-full px-4 py-3 flex items-center gap-3 hover:bg-coral/5 transition-colors group"
           >
             <motion.div
@@ -158,6 +194,7 @@ export default function ProfileDropdown({ user, onClose }) {
       <AnimatePresence>
         {showEditModal && <ProfileEditModal user={user} onClose={() => setShowEditModal(false)} />}
         {showPremiumModal && <PremiumUpgradeModal onClose={() => setShowPremiumModal(false)} />}
+        {showSettingsModal && <SettingsModal onClose={() => setShowSettingsModal(false)} />}
       </AnimatePresence>
     </>
   )
